@@ -1,0 +1,69 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: super-admin-postgres
+    restart: unless-stopped
+    environment:
+      # PostgreSQL 超级用户账号
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      # PostgreSQL 超级用户密码
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      # 默认初始化数据库
+      POSTGRES_DB: ${POSTGRES_DB:-super_admin}
+      # 统一时区，避免时间字段联调时出现偏差
+      TZ: ${TZ:-Asia/Shanghai}
+      PGTZ: ${TZ:-Asia/Shanghai}
+    ports:
+      # 把容器内 PostgreSQL 暴露到本机，方便本地 Gin 服务直连
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # 持久化数据库数据，防止容器删除后数据丢失
+      - postgres_data:/var/lib/postgresql/data
+      # 可选初始化脚本目录，后续如果要补种子 SQL 可以直接放进来
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-super_admin}"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - super_admin_net
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: super-admin-pgadmin
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # PgAdmin 登录邮箱
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      # PgAdmin 登录密码
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin123456}
+      # 关闭主模式，方便本地单机调试
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      # 浏览器访问 PgAdmin 的端口
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      # 持久化 PgAdmin 的连接配置
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - super_admin_net
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  super_admin_net:
+    driver: bridge

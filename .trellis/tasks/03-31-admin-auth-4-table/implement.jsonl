@@ -1,0 +1,7 @@
+{"file": ".trellis/workflow.md", "reason": "Project workflow and conventions"}
+{"file": ".trellis/spec/backend/index.md", "reason": "Backend development guide"}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "API, service, database, and middleware contract changes"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "Avoid leaking passwords, tokens, or codes in logs"}
+{"file": ".trellis/spec/backend/database-guidelines.md", "reason": "Auth schema, indexes, and sensitive digest storage"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "Comment and response quality bar for backend changes"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "Keep auth errors aligned with AppError and response protocol"}

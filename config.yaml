@@ -1,0 +1,80 @@
+# 应用基础配置
+app_name: operator-portal
+gin_mode: debug
+
+# HTTP 服务监听配置
+http:
+  host: 0.0.0.0
+  port: 8080
+
+# 统一响应头配置
+trace_header:
+  # 统一返回给调用方的链路追踪 ID
+  trace_id: abc123456789def09876
+  # 统一返回给调用方的链路分段 ID
+  span_id: gateway-span-001
+  # 当前服务运行环境
+  env: prod
+  # 当前服务名
+  service_name: gateway
+
+# 日志配置
+log:
+  # 可选：debug / info / warn / error
+  level: info
+  # 可选：text / json
+  format: text
+  # 可选输出：stdout / file
+  outputs:
+    - stdout
+  # 日志目录
+  log_dir: log
+  # 普通日志文件名
+  file_name: app.log
+  # 错误日志文件名
+  error_file_name: err/error.log
+  # 单个日志文件最大大小，单位 MB
+  max_size: 100
+  # 最多保留多少个历史日志文件
+  max_backups: 7
+  # 日志最大保留天数
+  max_age: 30
+  # 是否压缩旧日志
+  compress: false
+  # 是否使用本地时间
+  local_time: true
+
+# 数据库配置
+database:
+  # 开发阶段默认关闭，需要接 PostgreSQL 时改成 true
+  enabled: true
+  # 当前项目统一使用 GORM PostgreSQL 驱动，推荐填写 postgres
+  driver: postgres
+  dsn: "postgres://postgres:postgres@127.0.0.1:5432/super_admin?sslmode=disable"
+  # 最大打开连接数
+  max_open_conns: 20
+  # 最大空闲连接数
+  max_idle_conns: 10
+  # 单连接最大存活时间
+  conn_max_lifetime: 30m
+  # 启动时是否检查数据库连通性
+  ping_on_start: true
+  # 启动时是否自动执行内置迁移
+  auto_migrate: true
+
+# 认证配置
+auth:
+  # 登录会话有效期
+  session_ttl: 12h
+  # 找回密码验证码有效期
+  password_reset_code_ttl: 5m
+  # 二次校验验证码有效期
+  step_up_code_ttl: 5m
+  # 验证码位数
+  verify_code_length: 6
+  # 连续失败达到阈值后触发临时锁定
+  login_failure_threshold: 5
+  # 临时锁定持续时间
+  login_lock_duration: 15m
+  # 开发环境联调时是否打印验证码到日志
+  debug_log_verify_code: true
